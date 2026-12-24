@@ -46,8 +46,7 @@ export const photos = [
   { src: '/assets/gallery-16.webp?v=20261224', alt: 'Mila dan Adil bertatap mesra di halaman vila' },
   { src: '/assets/gallery-17.webp?v=20261224', alt: 'Mila dan Adil di bawah pohon rindang dan bunga merah muda' },
   { src: '/assets/gallery-18.webp?v=20261224', alt: 'Mila berputar anggun di koridor lengkung putih' },
-  { src: '/assets/gallery-19.webp?v=20261224', alt: 'Potret klasik Mila di teras pilar lengkung' },
-  { src: '/assets/gallery-20.webp?v=20261224', alt: 'Potret close-up Mila dalam gaun putih' }
+  { src: '/assets/gallery-19.webp?v=20261224', alt: 'Potret klasik Mila di teras pilar lengkung' }
 ];
 
 export const sampleWishes = [];
