@@ -1,5 +1,5 @@
-import {wedding,photos,sampleWishes} from './data.js?v=20261218';
-import './scroll-motion.js?v=20261218';
+import {wedding,photos,sampleWishes} from './data.js?v=20261224';
+import './scroll-motion.js?v=20261224';
 const $=selector=>document.querySelector(selector);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cover=$('#cover'),main=$('#invitation'),scene=$('#keepsake-scene'),musicToggle=$('#music-toggle'),accessFallback=$('#access-fallback');
@@ -49,8 +49,8 @@ function preloadPhoto(src){
  return promise;
 }
 
-const bgAudio=new Audio('/assets/wedding-music.mp3?v=20261218');
-bgAudio.loop=true;bgAudio.volume=0.5;bgAudio.preload='metadata';
+const bgAudio=new Audio('/assets/turning-page.m4a?v=20261224');
+bgAudio.loop=true;bgAudio.volume=0.5;bgAudio.preload='auto';
 let musicStarted=false,musicUserPaused=false,musicAutoPaused=false;
 function syncMusicButton(){if(!musicToggle||accessDenied)return;const playing=!bgAudio.paused&&!bgAudio.muted;musicToggle.hidden=!musicStarted;musicToggle.setAttribute('aria-pressed',String(playing));musicToggle.setAttribute('aria-label',playing?'Matikan musik':'Aktifkan musik');musicToggle.textContent=playing?'♪':'✕'}
 function isWindowUnfocused(){return document.hidden||(typeof document.hasFocus==='function'&&!document.hasFocus())}
@@ -139,12 +139,12 @@ updateCountdown();const countdownTimer=setInterval(updateCountdown,1000);window.
 
 document.querySelectorAll('.calendar-action').forEach(button=>button.addEventListener('click',()=>{
  const url=new URL('https://calendar.google.com/calendar/render');
- const baseDetails='Resepsi Pernikahan Syed Mahadhir B.Eng (Hons) PE (Adil) & Mila Jamila, S.I.Kom (Mila). Sabtu, 23 Januari 2027 pukul 19:00 WIB – Selesai di Amarta Hall at Hotel Tentrem Jakarta.';
+ const baseDetails='Resepsi Pernikahan Mila Jamila, S.I.Kom (Mila) & Syed Mahadhir B.Eng (Hons) PE (Adil). Sabtu, 9 Januari 2027 pukul 18.30 WIB di GSB (Graha Samudra Bumimoro) Kobangdikal, Surabaya.';
  const fullDetails=wedding.url?`${baseDetails} | ${wedding.url}`:baseDetails;
  Object.entries({
   action:'TEMPLATE',
-  text:'Wedding of Adil & Mila',
-  dates:'20270123T120000Z/20270123T150000Z',
+  text:'Wedding of Mila & Adil',
+  dates:'20270109T113000Z/20270109T143000Z',
   ctz:'Asia/Jakarta',
   location:wedding.venue+', '+wedding.address,
   details:fullDetails
@@ -152,6 +152,7 @@ document.querySelectorAll('.calendar-action').forEach(button=>button.addEventLis
  window.open(url.href,'_blank','noopener,noreferrer');
 }));
 
+const gallerySection=$('#galeri');
 let photoSwapToken=0;
 async function showPhoto(index){
  lightboxIndex=(index+photos.length)%photos.length;
@@ -166,11 +167,42 @@ async function showPhoto(index){
  lb.alt=item.alt;
  requestAnimationFrame(()=>{if(token===photoSwapToken)lb.classList.remove('is-swapping')});
 }
-document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListener('click',()=>{lastPhotoTrigger=button;showPhoto(Number(button.dataset.photo));$('#photo-dialog').showModal()}));
-function closePhoto(){$('#photo-dialog').close();lastPhotoTrigger?.focus({preventScroll:true})}
+document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListener('click',()=>{lastPhotoTrigger=button;showPhoto(Number(button.dataset.photo));gallerySection?.classList.add('is-paused');$('#photo-dialog').showModal()}));
+function closePhoto(){$('#photo-dialog').close();gallerySection?.classList.remove('is-paused');lastPhotoTrigger?.focus({preventScroll:true})}
 $('#close-photo').addEventListener('click',closePhoto);$('#prev-photo').addEventListener('click',()=>showPhoto(lightboxIndex-1));$('#next-photo').addEventListener('click',()=>showPhoto(lightboxIndex+1));
 $('#photo-dialog').addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();showPhoto(lightboxIndex-1)}if(event.key==='ArrowRight'){event.preventDefault();showPhoto(lightboxIndex+1)}});
-$('#photo-dialog').addEventListener('close',()=>lastPhotoTrigger?.focus({preventScroll:true}));
+$('#photo-dialog').addEventListener('close',()=>{gallerySection?.classList.remove('is-paused');lastPhotoTrigger?.focus({preventScroll:true})});
+
+if(gallerySection){
+ const leftShell=gallerySection.querySelector('.gallery-row--left .gallery-row-shell');
+ const rightShell=gallerySection.querySelector('.gallery-row--right .gallery-row-shell');
+ let galleryVisible=false,driftRaf=0;
+ const applyGalleryDrift=()=>{
+  driftRaf=0;
+  if(!galleryVisible||reduced||!leftShell||!rightShell)return;
+  const r=gallerySection.getBoundingClientRect();
+  const vh=innerHeight||800;
+  const progress=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));
+  const shift=(progress-0.5)*32;
+  leftShell.style.transform=`translate3d(${shift.toFixed(2)}px,0,0)`;
+  rightShell.style.transform=`translate3d(${(-shift).toFixed(2)}px,0,0)`;
+ };
+ const scheduleDrift=()=>{if(!driftRaf&&galleryVisible&&!reduced)driftRaf=requestAnimationFrame(applyGalleryDrift)};
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    galleryVisible=entry.isIntersecting;
+    if(entry.isIntersecting)gallerySection.dataset.galleryEntered='true';
+    gallerySection.dataset.galleryActive=String(entry.isIntersecting);
+    scheduleDrift();
+   }
+  },{threshold:.08}).observe(gallerySection);
+  addEventListener('scroll',scheduleDrift,{passive:true});
+ }else{
+  gallerySection.dataset.galleryEntered='true';
+  gallerySection.dataset.galleryActive='true';
+ }
+}
 
 function syncAttendance(){const attending=$('input[name="attendance"]:checked').value==='yes';$('#guest-count-field').hidden=!attending}
 document.querySelectorAll('input[name="attendance"]').forEach(input=>input.addEventListener('change',syncAttendance));
@@ -204,7 +236,7 @@ function renderWishes(){
  if(!rows.length){
   const empty=document.createElement('p');
   empty.className='wishes-empty';
-  empty.textContent='Belum ada ucapan. Jadilah yang pertama mengirimkan doa hangat untuk Adil & Mila.';
+  empty.textContent='Belum ada ucapan. Jadilah yang pertama mengirimkan doa hangat untuk Mila & Adil.';
   list.append(empty);
   $('#more-wishes').hidden=true;
   return;
@@ -375,7 +407,7 @@ $('#rsvp-form').addEventListener('submit',async event=>{
 
   $('#success-name').textContent=currentName;
   $('#success-message').textContent=attending
-   ?'Kami sangat berbahagia dapat merayakan hari istimewa ini bersama Anda. Sampai jumpa di Hotel Tentrem Jakarta!'
+   ?'Kami sangat berbahagia dapat merayakan hari istimewa ini bersama Anda. Sampai jumpa di GSB Kobangdikal, Surabaya!'
    :'Terima kasih telah mengabarkan. Doa dan restu Anda sangat berarti bagi kami.';
   form.hidden=true;
   $('#rsvp-success').hidden=false;
