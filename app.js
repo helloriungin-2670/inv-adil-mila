@@ -49,7 +49,7 @@ function preloadPhoto(src){
  return promise;
 }
 
-const bgAudio=new Audio('/assets/turning-page.m4a?v=20261224d');
+const bgAudio=new Audio('/assets/young-and-beautiful.m4a?v=20261224e');
 bgAudio.loop=true;bgAudio.volume=0.5;bgAudio.preload='auto';
 let musicStarted=false,musicUserPaused=false,musicAutoPaused=false;
 function syncMusicButton(){if(!musicToggle||accessDenied)return;const playing=!bgAudio.paused&&!bgAudio.muted;musicToggle.hidden=!musicStarted;musicToggle.setAttribute('aria-pressed',String(playing));musicToggle.setAttribute('aria-label',playing?'Matikan musik':'Aktifkan musik');musicToggle.textContent=playing?'♪':'✕'}
